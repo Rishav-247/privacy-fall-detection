@@ -24,7 +24,8 @@ Webcam / Video (RAM only)
 - `src/train.py` — Subject-grouped (`GroupShuffleSplit`) training comparing Logistic Regression and Random Forest, with recall-focused F2 threshold tuning.
 - `src/database.py` — SQLite persistence for anonymized fall alerts and caregiver acknowledgements.
 - `src/app.py` — FastAPI REST API + static Caregiver Dashboard.
-- `frontend/` — Interactive skeleton-only caregiver monitor (includes standalone static demo mode for GitHub Pages).
+- `src/live_monitor.py` — Live OpenCV + MediaPipe webcam/RTSP/video monitor with skeleton-only preview window.
+- `frontend/` — Interactive skeleton-only caregiver monitor with **Live Laptop Camera** (browser-side MediaPipe Pose), video upload test, and simulated scenarios.
 - `tests/` — Unit tests for kinematic geometry and sliding-window features.
 
 ## Quickstart
@@ -62,8 +63,14 @@ To smoke-test the training pipeline immediately without downloading videos first
 python -m src.train --demo-synthetic --model-out models/fall_detector.joblib
 ```
 
-### 4. Start the API & Caregiver Dashboard
+### 4. Start the API & Caregiver Dashboard (Browser Laptop Camera)
 ```bash
 uvicorn src.app:app --reload
 ```
-Open `http://127.0.0.1:8000/` in your browser.
+Open `http://127.0.0.1:8000/` in your browser and click **Start Laptop Camera** (or **Test Video File**). MediaPipe Pose runs directly inside your browser so raw camera frames never leave your device—only 33 anonymized pose coordinates are sent to `/api/analyze-window`.
+
+### 5. Or Run the Python OpenCV Webcam Monitor
+```bash
+python -m src.live_monitor --source 0
+```
+Press `q` to quit. Raw frames remain in memory and only a stick-figure skeleton window + SQLite alerts are produced.

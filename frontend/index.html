@@ -24,12 +24,30 @@
         <h2>Anonymized Pose Stream</h2>
         <span class="pill" id="liveState">IDLE</span>
       </div>
+
+      <video id="webcamVideo" playsinline muted hidden></video>
       <canvas id="skeletonCanvas" width="520" height="340"></canvas>
+
+      <div class="controls">
+        <button class="btn btn-primary" id="startCamBtn">Start Laptop Camera</button>
+        <button class="btn" id="stopCamBtn" disabled>Stop Camera</button>
+        <label class="btn file-btn">
+          Test Video File
+          <input type="file" id="videoUpload" accept="video/*" hidden />
+        </label>
+      </div>
+
+      <label class="privacy-toggle">
+        <input type="checkbox" id="hideRawVideo" checked />
+        <span>Privacy Mode: Hide raw camera feed (draw skeleton only)</span>
+      </label>
+
       <div class="controls">
         <button class="btn" data-scenario="walk">Simulate Normal Walk</button>
         <button class="btn" data-scenario="sit">Simulate Safe Sit / Bend</button>
         <button class="btn btn-danger" data-scenario="fall">Simulate Fall Event</button>
       </div>
+
       <div class="metrics">
         <div class="metric">
           <span class="label">Torso Tilt</span>
@@ -45,7 +63,7 @@
         </div>
         <div class="metric">
           <span class="label">Post-Event Motion</span>
-          <strong id="metricMotion">0.000</strong>
+          <strong id="metricMotion">0.0000</strong>
         </div>
       </div>
     </section>
@@ -79,6 +97,6 @@
     </section>
   </main>
 
-  <script src="./app.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
