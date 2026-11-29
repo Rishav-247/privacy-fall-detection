@@ -17,6 +17,7 @@ import numpy as np
 
 from src.app import _heuristic_fall_score
 from src.database import DEFAULT_DB_PATH, init_db, log_alert
+from src.pose_detector import PoseDetector
 from src.pose_features import FEATURE_NAMES, compute_window_features
 
 POSE_EDGES = (
@@ -81,7 +82,6 @@ def run_live_monitor(
     cooldown_sec: float = 10.0,
 ) -> None:
     import cv2
-    import mediapipe as mp
 
     init_db(DEFAULT_DB_PATH)
     artifact = joblib.load(model_path) if model_path.exists() else None
@@ -102,28 +102,18 @@ def run_live_monitor(
     confidence = 0.0
     status_text = "WAITING FOR FULL BODY"
 
-    mp_pose = mp.solutions.pose
     try:
-        with mp_pose.Pose(
-            static_image_mode=False,
-            model_complexity=1,
-            min_detection_confidence=0.5,
-            min_tracking_confidence=0.5,
-        ) as pose:
+        with PoseDetector(min_detection_confidence=0.5, min_tracking_confidence=0.5) as detector:
             while True:
                 ok, frame = cap.read()
                 if not ok:
                     break
 
                 rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-                result = pose.process(rgb)
+                timestamp_ms = int(time.monotonic() * 1000)
+                current_landmarks = detector.detect_landmarks(rgb, timestamp_ms=timestamp_ms)
 
-                current_landmarks: np.ndarray | None = None
-                if result.pose_landmarks:
-                    current_landmarks = np.array(
-                        [[lm.x, lm.y, lm.z, lm.visibility] for lm in result.pose_landmarks.landmark],
-                        dtype=np.float64,
-                    )
+                if current_landmarks is not None:
                     buffer.append(current_landmarks)
                     frame_count += 1
 

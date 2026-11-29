@@ -11,6 +11,7 @@ env/
 data/raw/
 data/processed/
 models/*.joblib
+models/*.task
 *.db
 *.sqlite3
 

@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.pose_detector import PoseDetector
 from src.pose_features import FEATURE_NAMES, compute_window_features
 
 
@@ -25,7 +26,6 @@ def extract_pose_windows_from_video(
 ) -> list[dict[str, float | int | str]]:
     """Extract sliding-window kinematic feature rows from a single video clip."""
     import cv2
-    import mediapipe as mp
 
     cap = cv2.VideoCapture(str(video_path))
     if not cap.isOpened():
@@ -36,26 +36,19 @@ def extract_pose_windows_from_video(
         fps = 30.0
 
     pose_frames: list[np.ndarray] = []
-    mp_pose = mp.solutions.pose
+    frame_idx = 0
 
     try:
-        with mp_pose.Pose(
-            static_image_mode=False,
-            model_complexity=1,
-            min_detection_confidence=0.5,
-            min_tracking_confidence=0.5,
-        ) as pose:
+        with PoseDetector(min_detection_confidence=0.5, min_tracking_confidence=0.5) as detector:
             while True:
                 ok, frame = cap.read()
                 if not ok:
                     break
                 rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-                result = pose.process(rgb)
-                if result.pose_landmarks:
-                    landmarks = np.array(
-                        [[lm.x, lm.y, lm.z, lm.visibility] for lm in result.pose_landmarks.landmark],
-                        dtype=np.float64,
-                    )
+                timestamp_ms = int((frame_idx * 1000.0) / fps)
+                frame_idx += 1
+                landmarks = detector.detect_landmarks(rgb, timestamp_ms=timestamp_ms)
+                if landmarks is not None:
                     pose_frames.append(landmarks)
     finally:
         cap.release()
