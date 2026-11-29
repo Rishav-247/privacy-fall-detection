@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafePose — Privacy-Preserving Elderly Fall Detection</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>SafePose Caregiver Monitor</h1>
+      <p class="subtitle">Skeleton-only fall detection • Zero raw video stored</p>
+    </div>
+    <div class="badges">
+      <span class="badge badge-privacy" id="privacyBadge">Privacy Shield: 0 Raw Frames Stored</span>
+      <span class="badge badge-mode" id="backendStatus">Checking API…</span>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="card">
+      <div class="card-header">
+        <h2>Anonymized Pose Stream</h2>
+        <span class="pill" id="liveState">IDLE</span>
+      </div>
+      <canvas id="skeletonCanvas" width="520" height="340"></canvas>
+      <div class="controls">
+        <button class="btn" data-scenario="walk">Simulate Normal Walk</button>
+        <button class="btn" data-scenario="sit">Simulate Safe Sit / Bend</button>
+        <button class="btn btn-danger" data-scenario="fall">Simulate Fall Event</button>
+      </div>
+      <div class="metrics">
+        <div class="metric">
+          <span class="label">Torso Tilt</span>
+          <strong id="metricAngle">0.0°</strong>
+        </div>
+        <div class="metric">
+          <span class="label">Aspect Ratio</span>
+          <strong id="metricRatio">0.00</strong>
+        </div>
+        <div class="metric">
+          <span class="label">Fall Confidence</span>
+          <strong id="metricConfidence">0%</strong>
+        </div>
+        <div class="metric">
+          <span class="label">Post-Event Motion</span>
+          <strong id="metricMotion">0.000</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Caregiver Alert Log</h2>
+        <button class="btn btn-small" id="refreshBtn">Refresh</button>
+      </div>
+      <p class="hint">
+        Only anonymized timestamps and kinematic summaries are logged in SQLite.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time (UTC)</th>
+              <th>Confidence</th>
+              <th>Torso Angle</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="alertsBody">
+            <tr>
+              <td colspan="5" class="empty">No alerts recorded yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
